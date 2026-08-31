@@ -2,229 +2,684 @@
 
 ## Objective
 
-Study the operation of a single-diode half-wave rectifier with a purely resistive load.
+This experiment studies a single-phase half-wave rectifier feeding a purely resistive load.
 
-The experiment aims to understand the relationship between the AC input waveform, diode conduction, and the resulting DC output.
+The main goal is to connect the circuit behavior with its mathematical model:
 
-The theoretical behavior will be analyzed mathematically and later compared with circuit simulation and, where possible, hardware measurements.
+* AC input waveform
+* Diode conduction
+* Rectified output waveform
+* DC average value
+* RMS value
+* Load current
+* Load power
+
+The results are obtained through an independent analysis workflow:
+
+```text
+Hand / Analytical Theory
+          ↓
+     LTspice Simulation
+          ↓
+   Numerical Extraction
+          ↓
+    Python Analysis
+          ↓
+ Theory ↔ Simulation
+```
+
+The purpose is not only to obtain numerical values, but to understand **why the simulation produces the observed waveform and how closely the analytical model describes it.**
 
 ---
 
-## Circuit
+# 1. Circuit
 
-### Circuit Configuration
+## Circuit Configuration
 
 The circuit consists of:
 
-- AC sinusoidal voltage source
-- Single diode
-- Resistive load \(R_L\)
+* sinusoidal AC voltage source
+* single silicon diode
+* purely resistive load \(R_L\)
 
-### Schematic
+## Schematic
 
-The circuit schematic will be added here.
+![Half-Wave Rectifier Schematic](01_Schematic/Half_Wave_Rec.png)
 
----
+The output node is labeled `out` in the LTspice schematic.
 
-## Given Parameters
-
-| Parameter | Value |
-|---|---:|
-| Input voltage | TBD |
-| Frequency | TBD |
-| Diode | TBD |
-| Load resistance \(R_L\) | TBD |
+[Open schematic files →](01_Schematic/)
 
 ---
 
-## Theoretical Analysis
+# 2. Design Inputs
 
-### 1. Input Voltage
+The main design parameters are documented separately in:
 
-The input voltage is represented as:
+[Open design inputs →](00_Requirements/design_inputs.md)
 
-$$
-v_s(t) = V_m \sin(\omega t)
-$$
+| Parameter               |                  Value |
+| ----------------------- | ---------------------: |
+| Input voltage           |        \(16\,V_{RMS}\) |
+| Load resistance \(R_L\) |         \(1\,k\Omega\) |
+| Diode                   |                Silicon |
+| Approx. forward voltage | \(V_F \approx 0.7\,V\) |
 
-where:
 
-- \(V_m\) is the peak input voltage
-- \(\omega\) is the angular frequency
 
----
 
-### 2. Diode Conduction
-
-Determine the intervals during which the diode is:
-
-- Forward biased
-- Reverse biased
-
-From this, derive the expected output waveform.
+The source frequency and exact LTspice model parameters are defined in the requirements and simulation files.
 
 ---
 
-### 3. Output Voltage
+# 3. Theoretical Analysis
 
-Determine the mathematical expression for:
+## 3.1 Input Waveform
+
+The sinusoidal input is described by:
 
 $$
-v_o(t)
+v_s(t)=V_m\sin(\omega t)
 $$
 
-during the conduction and non-conduction intervals.
+where
+
+$$
+\omega=2\pi f
+$$
+
+and \(V_m\) is the peak input voltage.
+
+For a sinusoidal source specified by RMS voltage:
+
+$$
+V_m=V_{RMS}\sqrt{2}
+$$
+
+For the \(16\,V_{RMS}\) input:
+
+$$
+V_m=16\sqrt{2}
+$$
+
+Therefore:
+
+$$
+\boxed{V_m\approx22.63\,V}
+$$
+
+---
+## 3.2 Diode Conduction
+
+For the practical silicon-diode model, the diode conducts when the
+instantaneous input voltage is greater than or equal to the forward
+voltage:
+
+$$
+V_m\sin\theta \geq V_F
+$$
+
+For this experiment:
+
+$$
+22.62\sin\theta \geq 0.7
+$$
+
+The conduction boundary is therefore obtained from:
+
+$$
+22.62\sin\theta_{on}=0.7
+$$
+
+so:
+
+$$
+\sin\theta_{on}=\frac{0.7}{22.62}
+$$
+
+and:
+
+$$
+\theta_{on}
+=
+\sin^{-1}\left(\frac{0.7}{22.62}\right)
+\approx1.77^\circ
+$$
+
+Because the positive half-cycle is symmetric:
+
+$$
+\theta_{off}
+=
+180^\circ-\theta_{on}
+$$
+
+Therefore:
+
+$$
+\boxed{\theta_{off}\approx178.23^\circ}
+$$
+
+The total diode conduction angle is:
+
+$$
+\gamma
+=
+\theta_{off}-\theta_{on}
+$$
+
+Therefore:
+
+$$
+\boxed{\gamma\approx176.46^\circ}
+$$
+
+The practical diode therefore conducts approximately from:
+
+$$
+1.77^\circ \leq \theta \leq178.23^\circ
+$$
+
+rather than over the complete ideal interval:
+
+$$
+0^\circ \leq\theta\leq180^\circ
+$$
+
+These conduction limits are used in the practical hand calculations for
+the DC average and RMS output values.
+
+The detailed derivation is documented in:
+
+[Open handwritten calculations →](02_Calculations/1_Handwritten/)
+
+
+## 3.3 Output Waveform
+
+For the ideal diode model:
+
+$$
+v_o(\theta)=
+\begin{cases}
+V_m\sin\theta, & 0\leq\theta\leq\pi\\
+0, & \pi<\theta<2\pi
+\end{cases}
+$$
+
+where
+
+$$
+\theta=\omega t
+$$
+
+For the practical diode model, conduction occurs only when the input voltage is sufficiently positive to overcome the diode forward voltage.
+
+This produces a small difference between the ideal analytical waveform and the LTspice waveform.
 
 ---
 
-### 4. DC Average Value
+## 3.4 DC Average Value
 
-Calculate the average output voltage over one complete period:
+The average output voltage over one complete period is:
 
 $$
-V_{DC} = \frac{1}{T}\int_0^T v_o(t)\,dt
+V_{DC}
+=
+\frac{1}{T}
+\int_0^T v_o(t)\,dt
 $$
+
+For the ideal half-wave rectifier, the diode conducts over the complete
+positive half-cycle:
+
+$$
+0\leq\theta\leq\pi
+$$
+
+which gives the well-known result:
+
+$$
+V_{DC,\mathrm{ideal}}
+=
+\frac{V_m}{\pi}
+$$
+
+For the practical silicon-diode model, conduction begins only when:
+
+$$
+V_m\sin\theta\geq V_F
+$$
+
+Using the calculated conduction limits:
+
+$$
+\theta_{on}\approx1.77^\circ
+$$
+
+and:
+
+$$
+\theta_{off}\approx178.23^\circ
+$$
+
+the practical average value is evaluated over the actual conduction
+interval rather than the ideal \(0^\circ\) to \(180^\circ\) interval.
+
+Using the hand calculation:
+
+$$
+\boxed{V_{DC,\mathrm{theory}}=6.85\,V}
+$$
+
+The detailed derivation is documented in:
+
+[Open handwritten calculations →](02_Calculations/1_Handwritten/)
+
+[Open final calculations →](02_Calculations/Final/)
+
+
+
 
 ---
+## 3.5 RMS Value
 
-### 5. RMS Value
-
-Calculate:
+The RMS output voltage is defined as:
 
 $$
 V_{RMS}
+=
+\sqrt{
+\frac{1}{T}
+\int_0^T v_o^2(t)\,dt
+}
 $$
 
-from the output waveform.
+For the practical diode model, the output is non-zero only during the
+calculated conduction interval.
 
----
+Therefore, the RMS calculation uses the conduction limits obtained from
+the hand analysis rather than the ideal \(0\) to \(\pi\) interval.
 
-### 6. Load Current
-
-Determine the load current:
+The resulting practical hand calculation gives:
 
 $$
-i_L(t) = \frac{v_o(t)}{R_L}
+\boxed{V_{RMS,\mathrm{theory}}=10.569\,V}
 $$
 
-and calculate the relevant average and RMS quantities.
+---
+
+## 3.6 Load Current
+
+For a purely resistive load:
+
+$$
+i_L(t)=\frac{v_o(t)}{R_L}
+$$
+
+Therefore:
+
+$$
+I_{DC}=\frac{V_{DC}}{R_L}
+$$
+
+and
+
+$$
+I_{RMS}=\frac{V_{RMS}}{R_L}
+$$
+
+With:
+
+$$
+R_L=1\,k\Omega
+$$
+
+the theoretical values are:
+
+$$
+\boxed{I_{DC,\mathrm{theory}}=6.85\,mA}
+$$
+
+$$
+\boxed{I_{RMS,\mathrm{theory}}=10.569\,mA}
+$$
 
 ---
 
-### 7. Power
+## 3.7 Load Power
 
-Determine the power delivered to the resistive load.
+For a purely resistive load:
 
----
+$$
+P_{load}=\frac{V_{RMS}^2}{R_L}
+$$
 
-## Expected Results
+The hand calculation gives approximately:
 
-Before running the simulation, predict:
-
-- Input waveform
-- Output waveform
-- Diode conduction interval
-- DC output
-- RMS output
-- Load current
-- Load power
-
-The predictions will be compared with the simulation results.
+$$
+\boxed{P_{load,\mathrm{theory}}\approx112\,mW}
+$$
 
 ---
 
-## Simulation
+# 4. Expected Behavior
 
-### LTspice
+Before running the simulation, the expected behavior is:
 
-The circuit will be recreated in LTspice.
+* sinusoidal AC input
+* conduction during the positive portion of the cycle
+* blocked current during the negative portion
+* positive half-wave output voltage
+* load current following the output voltage
+* non-zero average output
+* RMS output lower than the input RMS voltage
+* resistive load power determined by the output RMS voltage
 
-The simulation will be used to observe:
+These expectations provide the reference against which the LTspice results are evaluated.
 
-- Input voltage
-- Output voltage
-- Diode voltage
-- Diode current
-- Load current
+---
 
-Simulation files will be stored in:
+# 5. LTspice Simulation
+
+The circuit was recreated in LTspice using the same electrical parameters as the theoretical model.
+
+The simulation was used to inspect:
+
+* input voltage
+* output voltage
+* diode voltage
+* diode current
+* load current
+* instantaneous load power
+
+## Simulated Waveforms
+
+![LTspice Waveforms](03_Simulation/Waveforms.png)
+
+The waveform confirms the expected half-wave rectification behavior: the negative half-cycle is blocked while the positive portion produces the load voltage and current.
+
+[Open LTspice simulation files →](03_Simulation/)
+
+The simulation files are kept together:
 
 ```text
-simulation/
+03_Simulation/
 
+├── circuit.asc
+├── circuit.raw
+└── Waveforms.png
+```
 
-Simulation and experimental results will be documented here.
+---
 
-Relevant plots and measurements will be stored in:
+## 5.1 Automated LTspice Measurements
 
-results/
-Theory vs Simulation
-Quantity	Theory	Simulation	Difference
-V
-DC
-	​
+LTspice `.MEAS` directives were used to extract average, RMS, and load-power quantities from the transient simulation.
 
-	TBD	TBD	TBD
-V
-RMS
-	​
+The reported measurements were obtained over:
 
-	TBD	TBD	TBD
-I
-DC
-	​
+$$
+2\,ms\leq t\leq20\,ms
+$$
 
-	TBD	TBD	TBD
-I
-RMS
-	​
+This measurement window avoids including the initial startup interval in the reported values.
 
-	TBD	TBD	TBD
-Load Power	TBD	TBD	TBD
-Experimental Validation
+The measured quantities were:
 
-If the circuit is implemented physically, measurements will be compared with the theoretical and simulation results.
+* \(V_{DC}\)
+* \(V_{RMS}\)
+* \(I_{DC}\)
+* \(I_{RMS}\)
+* \(P_{load}\)
 
-Measurements will include, where applicable:
+The measurements are available through the LTspice SPICE Error Log.
 
-Input voltage
-Output voltage
-Load current
-Diode behavior
-DC component
-RMS value
+The resulting values were transferred into a CSV file for further analysis.
+
+---
+
+# 5.2 Frequency-Domain Analysis
+
+As a supporting analysis, an FFT of the simulated output waveform was performed to inspect its frequency-domain content.
+
+![Output FFT](05_Results/plots/fft_output.png)
+
+The FFT provides a complementary view of the rectified waveform.
+
+While the time-domain waveform shows how the signal changes with time, the frequency-domain representation shows the frequency components associated with the rectified signal.
+
+The FFT is included as a supporting analysis only. A detailed harmonic or THD analysis is outside the scope of this experiment.
+
+In LTspice, the FFT is available from the waveform viewer through **View → FFT**.
+
+---
+
+# 6. Numerical Comparison
+
+## Theory vs LTspice
+
+The numerical comparison is:
+
+| Quantity     | Unit |  Theory |  LTspice | Difference |  Error |
+| ------------ | ---: | ------: | -------: | ---------: | -----: |
+| \(V_{DC}\)   |    V |   6.850 |   6.9269 |    +0.0769 |  1.12% |
+| \(V_{RMS}\)  |    V |  10.569 |  11.1936 |    +0.6246 |  5.91% |
+| \(I_{DC}\)   |   mA |   6.850 |   6.9269 |    +0.0769 |  1.12% |
+| \(I_{RMS}\)  |   mA |  10.569 |  11.1936 |    +0.6246 |  5.91% |
+| \(P_{load}\) |   mW | 112.000 | 125.2970 |   +13.2970 | 11.87% |
+
+The raw comparison data is stored in:
+
+[Open `theory_vs_ltspice.csv` →](05_Results/data/theory_vs_ltspice.csv)
+
+---
+
+## 6.1 Visual Comparison
+
+The numerical data was processed with Python to produce the comparison plots.
+
+![Theory vs LTspice](05_Results/plots/theory_vs_ltspice.png)
+
+### Error
+
+![Theory vs LTspice Error](05_Results/plots/theory_vs_ltspice_error.png)
+
+The Python analysis script is available here:
+
+[Open Python analysis →](04_Analysis/compare_theory_simulation.py)
+
+The generated figures are stored in:
+
+```text
+05_Results/plots/
+```
+
+---
+
+# 7. Consistency Checks
+
+Because the load is purely resistive, voltage and current should satisfy Ohm's law in both average and RMS form.
+
+For the simulated RMS values:
+
+$$
+I_{RMS}
+=
+\frac{11.1936\,V}{1\,k\Omega}
+\approx11.1936\,mA
+$$
+
+which agrees with the LTspice result.
+
+Similarly:
+
+$$
+I_{DC}
+=
+\frac{6.9269\,V}{1\,k\Omega}
+\approx6.9269\,mA
+$$
+
+The simulated load power is also consistent with:
+
+$$
+P_{load}
+=
+\frac{V_{RMS}^2}{R_L}
+$$
+
+giving:
+
+$$
+P_{load}\approx125.3\,mW
+$$
+
+These checks confirm that the simulated voltage, current, and power values are internally consistent with the \(1\,k\Omega\) resistive load.
+
+---
+
+# 8. Error Analysis
+
+The comparison shows good agreement in the average quantities:
+
+$$
+V_{DC}:\quad 1.12\%\ \mathrm{difference}
+$$
+
+while the RMS quantities show a larger difference:
+
+$$
+V_{RMS}:\quad 5.91\%
+$$
+
+and consequently the load-power difference is larger:
+
+$$
+P_{load}:\quad 11.87\%
+$$
+
+This has a stronger effect on power because:
+
+$$
+P_{load}\propto V_{RMS}^2
+$$
+
+Possible contributors to the difference include:
+
+* the non-ideal silicon diode model
+* the assumed \(V_F\approx0.7\,V\) approximation
+* the actual diode I–V characteristic used by LTspice
+* the resulting conduction interval
+* differences between the analytical approximation and the simulated device model
+* the selected measurement interval
+
+The discrepancy is therefore treated as an engineering question to investigate rather than automatically being classified as a simulation error.
+
+---
+
+# 9. Engineering Interpretation
+
+The important result of this experiment is not simply the final numerical values.
+
+The simulation confirms the fundamental behavior predicted by the analytical model:
+
+1. The diode conducts only during the forward-biased portion of the input cycle.
+2. The negative half-cycle is blocked.
+3. The resistive load follows the rectified voltage.
+4. The load current is directly related to the load voltage.
+5. RMS voltage determines the average power dissipated by the resistor.
+6. The non-ideal diode introduces a measurable difference from the idealized mathematical waveform.
+
+The comparison demonstrates the complete engineering workflow:
+
+```text
+Physical Model
+      ↓
+Hand Calculation
+      ↓
+Circuit Simulation
+      ↓
+Numerical Extraction
+      ↓
+Python Analysis
+      ↓
+Comparison
+      ↓
 Error Analysis
+      ↓
+Engineering Interpretation
+```
 
-Any significant difference between theoretical, simulated, and measured results will be investigated.
+The purpose of the simulation is therefore not to replace the calculation, but to test it against a more detailed circuit model.
 
-Possible sources include:
+---
 
-Diode forward voltage
-Source resistance
-Component tolerances
-Measurement uncertainty
-Oscilloscope limitations
-Non-ideal diode behavior
-Engineering Conclusions
+# 10. Conclusion
 
-To be completed after the analysis, simulation, and measurements.
+The half-wave rectifier successfully demonstrates how a single diode converts a sinusoidal AC waveform into a unidirectional pulsating output.
 
-The conclusion should answer:
+The hand calculations correctly predicted the general behavior of the circuit, and the LTspice simulation confirmed the expected rectification process.
 
-What did we expect?
-What actually happened?
-Why?
-How well did theory predict the circuit?
-What changed when non-ideal effects were considered?
-What was learned from the experiment?
-Files
+The DC quantities show close agreement, while the RMS and load-power values exhibit a larger discrepancy. This difference provides a useful starting point for investigating the effect of the practical diode model and the exact conduction interval.
+
+The experiment also establishes a reusable workflow for the following rectifier experiments:
+
+```text
+Theory
+→ Hand Calculation
+→ LTspice
+→ CSV
+→ Python
+→ FFT
+→ Comparison
+→ Error Analysis
+→ Conclusion
+```
+
+This workflow will be carried forward to the RC and RL load experiments before moving toward controlled rectification.
+
+---
+
+# Project Structure
+
+```text
 01_half_wave_resistive_load/
+
 │
 ├── README.md
-├── schematic/
-├── simulation/
-├── calculations/
-└── results/
-Status
+│
+├── 00_Requirements/
+│   └── design_inputs.md
+│
+├── 01_Schematic/
+│   └── Half_Wave_Rec.png
+│
+├── 02_Calculations/
+│   ├── 1_Handwritten/
+│   └── Final/
+│
+├── 03_Simulation/
+│   ├── circuit.asc
+│   ├── circuit.raw
+│   └── Waveforms.png
+│
+├── 04_Analysis/
+│   └── compare_theory_simulation.py
+│
+└── 05_Results/
+    ├── data/
+    │   └── theory_vs_ltspice.csv
+    │
+    └── plots/
+        ├── theory_vs_ltspice.png
+        ├── theory_vs_ltspice_error.png
+        └── fft_output.png
+```
 
-In Progress
+---
+
+# Status
+
+**Completed — Theory, hand calculation, LTspice simulation, numerical comparison, Python analysis, FFT, and documentation completed.**
+
+The remaining RMS discrepancy is documented as an engineering analysis point rather than hidden or treated as an unexplained simulation error.
