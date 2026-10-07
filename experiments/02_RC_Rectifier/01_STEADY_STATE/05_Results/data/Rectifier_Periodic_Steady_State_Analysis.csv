@@ -1,0 +1,11 @@
+Event,Theory_Numerical_Angle_deg,Theory_Numerical_Time_ms,Simulation_Angle_deg,Simulation_Time_ms,ID_A,VC_V,Diode_State,Notes
+alpha1,1.89,0.105,1.89,0.105,0.812400675,0.001273551,ON,"Startup"
+beta1,90.96,~5.05,93.892,5.216212,6.5989e-13,20.501859645,OFF,"ID approximately zero"
+alpha2,446.1079,24.784,446.11,24.784,1.391813422,20.438000546,ON,"Verified"
+beta2,537.05,29.834,453.42,25.19,6.7581e-13,20.495309675,OFF,"Theory and simulation discrepancy"
+alpha3,786.066943,43.670386,~782.1,~43.45,~0,18.706970708,ON,"Numerical solution from beta2 initial condition; simulation crossing verified approximately"
+beta3,,,825.57,45.865,~0,20.4283,OFF,Simulation crossing verified
+alpha4,1146.078990,63.671055,1141.96,63.442,~0,18.7096,ON,"Numerical prediction from beta3 initial condition; simulation crossing verified"
+beta4,,,1173.06,65.170,~0,20.50244,OFF,"Simulation crossing verified; steady state not yet reached"
+alpha5,1506.096791,83.672044,~1504.44,~83.580,~0,18.699448549,ON,"Numerical prediction from beta4 initial condition; simulation crossing verified approximately"
+beta5,,,~1533.6,~85.20,~0,20.502340884,OFF,"Periodic steady state reached; VC(beta4) and VC(beta5) differ by only ~0.102 mV"
