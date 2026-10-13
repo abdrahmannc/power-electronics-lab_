@@ -528,6 +528,8 @@ The very small cycle-to-cycle change indicates that the capacitor voltage has ef
 
 Therefore, the LTspice simulation is considered to have reached **Periodic Steady State** within the numerical and simulation resolution used in this study.
 
+
+
 ### Important Scope
 
 This analysis establishes the **periodic steady-state operating condition** of the rectifier.
@@ -535,6 +537,75 @@ This analysis establishes the **periodic steady-state operating condition** of t
 It does **not** represent the Hold-Up Time analysis.
 
 The Hold-Up Time phase will use a separate operating condition in which the input source is intentionally removed and the capacitor discharge is evaluated against the specified hold-up requirement.
+
+## 10. Ripple Verification
+
+### Measurement Method
+
+The peak-to-peak output voltage ripple was determined from the maximum and minimum output voltages measured over one complete steady-state period in LTspice.
+
+$$
+V_{\mathrm{ripple,pp}}
+=V_{\mathrm{out,max}}-V_{\mathrm{out,min}}
+$$
+
+### LTspice Results
+
+| Quantity                 | Measured value |
+| ------------------------ | -------------: |
+| Maximum output voltage   |   20.5075302 V |
+| Minimum output voltage   |   18.6874123 V |
+| Peak-to-peak ripple      |   1.82011795 V |
+| Maximum allowable ripple |   2.00000000 V |
+
+The measured peak-to-peak ripple is:
+
+$$
+V_{\mathrm{ripple,pp}}
+=20.5075302-18.6874123
+$$
+
+$$
+\boxed{V_{\mathrm{ripple,pp}}=1.82012\,\mathrm{V}}
+$$
+
+### Event-Based Analysis
+The diode conduction events $\alpha_n$ and $\beta_n$ were analyzed separately to investigate the rectifier's switching behavior and periodic steady-state convergence.
+
+Using the approximate event voltages at $\alpha_5$ and $\beta_5$, an event-based estimate can be obtained:
+$$
+\Delta V_{\mathrm{event}}
+\approx V_C(\beta_5)-V_C(\alpha_5)
+$$
+
+$$
+\Delta V_{\mathrm{event}}
+\approx20.5023409-18.6994485
+$$
+
+$$
+\boxed{\Delta V_{\mathrm{event}}\approx1.80289\,\mathrm{V}}
+$$
+
+This value is an approximate event-based estimate, not the definitive peak-to-peak ripple measurement. The event times and voltages are approximate, and the event points have not been independently established as the exact maximum and minimum of the measured period.
+
+### Verification Result
+
+The specified requirement is:
+
+$$
+V_{\mathrm{ripple,pp}}\leq2\,\mathrm{V}
+$$
+
+The LTspice measurement gives:
+
+$$
+1.82012\,\mathrm{V}<2\,\mathrm{V}
+$$
+
+**Result: PASS** — The peak-to-peak output voltage ripple requirement is satisfied under the documented steady-state simulation conditions.
+
+The LTspice measurement provides the reported ripple value, while the event-based analysis provides additional insight into the diode conduction intervals and periodic behavior.
 
 
 ### Status
