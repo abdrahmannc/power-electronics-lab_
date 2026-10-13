@@ -543,4 +543,4 @@ The Hold-Up Time phase will use a separate operating condition in which the inpu
 
 The next project phase is:
 
-**P2 — Simulation and Verification**
+**P2 — Hold-Up Time & Transient Analysis**
