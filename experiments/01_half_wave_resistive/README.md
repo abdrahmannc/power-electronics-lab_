@@ -130,18 +130,13 @@ $$
 
 Therefore:
 
-$$
-\sin\theta_{on}=\frac{0.7}{22.62}
-$$
+
+$$\sin\theta_{on}=\frac{0.7}{22.62}$$
+
 
 and:
 
-$$
-\theta_{on}
-=
-\sin^{-1}\left(\frac{0.7}{22.62}\right)
-\approx1.77^\circ
-$$
+$$\theta_{on}=\sin^{-1}\left(\frac{0.7}{22.62}\right)\approx1.77^\circ$$
 
 Because the positive half-cycle is symmetric:
 
@@ -225,32 +220,19 @@ This practical conduction interval is important when calculating the actual DC a
 
 The average output voltage over one complete period is:
 
-$$
-V_{DC}
-=
-\frac{1}{T}
-\int_0^T v_o(t)\,dt
-$$
+$$V_{DC}=\frac{1}{T}\int_0^T v_o(t)\,dt$$
 
 For the ideal half-wave rectifier, the diode conducts over the complete positive half-cycle:
 
-$$
-0\leq\theta\leq\pi
-$$
+$$0\leq\theta\leq\pi$$
 
 which gives the well-known result:
 
-$$
-V_{DC,\mathrm{ideal}}
-=
-\frac{V_m}{\pi}
-$$
+$$V_{DC,\mathrm{ideal}}=\frac{V_m}{\pi}$$
 
 For the practical silicon-diode model, conduction begins only when:
 
-$$
-V_m\sin\theta\geq V_F
-$$
+$$V_m\sin\theta\geq V_F$$
 
 Using the calculated conduction limits:
 
@@ -284,14 +266,7 @@ The detailed derivation is documented in:
 
 The RMS output voltage is defined as:
 
-$$
-V_{RMS}
-=
-\sqrt{
-\frac{1}{T}
-\int_0^T v_o^2(t)\,dt
-}
-$$
+$$V_{RMS}=\sqrt{\frac{1}{T}\int_0^T v_o^2(t)\,dt}$$
 
 For the practical diode model, the output is non-zero only during the calculated conduction interval.
 
@@ -510,37 +485,21 @@ Because the load is purely resistive, voltage and current should satisfy Ohm's l
 
 For the simulated RMS values:
 
-$$
-I_{RMS}
-=
-\frac{11.1936\,V}{1\,k\Omega}
-\approx11.1936\,mA
-$$
+$$I_{RMS}=\frac{11.1936\,V}{1\,k\Omega}\approx11.1936\,mA$$
 
 which agrees with the LTspice result.
 
 Similarly:
 
-$$
-I_{DC}
-=
-\frac{6.9269\,V}{1\,k\Omega}
-\approx6.9269\,mA
-$$
+$$I_{DC}=\frac{6.9269\,V}{1\,k\Omega}\approx6.9269\,mA$$
 
 The simulated load power is also consistent with:
 
-$$
-P_{load}
-=
-\frac{V_{RMS}^2}{R_L}
-$$
+$$P_{load}=\frac{V_{RMS}^2}{R_L}$$
 
 giving:
 
-$$
-P_{load}\approx125.3\,mW
-$$
+$$P_{load}\approx125.3\,mW$$
 
 These checks confirm that the simulated voltage, current, and power values are internally consistent with the $1,k\Omega$ resistive load.
 
